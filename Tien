@@ -5,7 +5,7 @@
 local Players = game:GetService("Players")
 local player = Players.LocalPlayer
 
-local AMOUNT = 30253    -- số tiền tăng mỗi lần
+local AMOUNT = 3235453    -- số tiền tăng mỗi lần
 local INTERVAL = 0.01        -- giây
 
 -- format số với dấu phẩy: 1234567 -> "1,234,567"
