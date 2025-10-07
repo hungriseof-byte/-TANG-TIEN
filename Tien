@@ -1,0 +1,73 @@
+-- ex: Auto add money on any TextLabel that contains "VND"
+-- Chạy hoàn toàn client-side (LocalPlayer / PlayerGui)
+-- Tăng 1,200,000 mỗi 2s
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local AMOUNT = 3493    -- số tiền tăng mỗi lần
+local INTERVAL = 0.01        -- giây
+
+-- format số với dấu phẩy: 1234567 -> "1,234,567"
+local function formatWithCommas(n)
+    n = tostring(n)
+    local k
+    while true do
+        n, k = n:gsub("^(-?%d+)(%d%d%d)", "%1,%2")
+        if k == 0 then break end
+    end
+    return n
+end
+
+-- lấy số nguyên từ chuỗi (loại bỏ dấu phẩy, chữ, khoảng trắng)
+local function extractNumber(str)
+    if not str then return 0 end
+    -- tìm tất cả chữ số (cả dấu - nếu có)
+    local digits = str:match("(-?[%d,]+)")
+    if not digits then return 0 end
+    digits = digits:gsub(",", "") -- bỏ dấu phẩy nếu có
+    local num = tonumber(digits)
+    return num or 0
+end
+
+-- tìm TextLabel chứa chữ "VND" (không phân biệt hoa thường) trong PlayerGui
+local function findVNDLabel()
+    local pg = player:FindFirstChild("PlayerGui")
+    if not pg then return nil end
+    for _, desc in ipairs(pg:GetDescendants()) do
+        if desc:IsA("TextLabel") and desc.Text and string.find(string.upper(desc.Text), "VND") then
+            return desc
+        end
+        -- đôi khi label có TextX hoặc Format, check thêm TextScaled hay TextRich? (nếu cần)
+    end
+    return nil
+end
+
+-- main loop
+spawn(function()
+    local label
+    -- chờ tìm label (nếu chưa có thì cứ thử lại)
+    while not label do
+        label = findVNDLabel()
+        if not label then
+            wait(1)
+        end
+    end
+
+    -- nếu label chỉ có chữ "VND" hoặc không có số, bắt đầu từ 0
+    while true do
+        if not label or not label.Parent then
+            -- nếu label bị remove, tìm lại
+            label = findVNDLabel()
+            if not label then
+wait(1)
+                continue
+            end
+        end
+
+        local current = extractNumber(label.Text)
+        local newAmount = current + AMOUNT
+        label.Text = formatWithCommas(newAmount) .. " VND"
+        wait(INTERVAL)
+    end
+end)
